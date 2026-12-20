@@ -735,6 +735,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (dockRow && getPosition(child) < COLUMNS) return false;
                 int top = child.getTop() + rect.top;
                 int bottom = top + rect.height();
+                // Centred Home shows the name in the footer. The invisible label still spaces
+                // the rows, but only the zoomed card needs to fit when focus moves down.
+                if (centeredHome) {
+                    View tile = child.findViewById(R.id.card);
+                    if (tile != null && tile.getHeight() > 0) {
+                        // peek_row translates and scales the whole cell around the card centre.
+                        float scale = child.getScaleY();
+                        float origin = child.getY() + child.getPivotY() * (1f - scale);
+                        int inset = Math.round(6 * density);
+                        top = Math.round(origin + tile.getTop() * scale) - inset;
+                        bottom = Math.round(origin + tile.getBottom() * scale) + inset;
+                    }
+                }
                 // A row already fully on screen stays put, even inside the bottom padding (the last row
                 // rows_below_dock leaves visible ends there; nudging it up was the bug). A row that has to scroll
                 // in still stops at the padding line, clear of the screen edge, as before.
