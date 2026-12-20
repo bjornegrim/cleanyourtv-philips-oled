@@ -23,9 +23,10 @@ default, and with `app_library_selection` also on, selection mode wins.
 
 ## Standard behavior
 
-Set `"app_library": true` in a theme’s `config.json`, or enable the `app_library`
-bool in `config.xml`. It is off by default. A small glass pill appears after the
-last row of Home apps.
+The Philips fork enables the library by default in the quick settings panel.
+Themes can set `"app_library": true` in `config.json`, or enable the `app_library`
+bool in `config.xml`. A small glass pill appears after the last row of Home apps
+when it is enabled or there is no other entry.
 
 The horizontal library lists installed apps with a TV or ordinary Android launch
 activity, preferring the TV entry when both exist. It excludes services and apps
@@ -45,9 +46,11 @@ subtle tint. Updating an existing app does not mark it as new.
   Right from the final app reaches the library pill; Up returns to the last row.
   Hebrew mirrors the horizontal direction, so Left from the final app reaches it.
 
-With `"library_button": true` the library also has a round button in the top bar. Add
-`"show_library_pill": false` to drop the pill after the last row; the button is then the way in, and
-Down from the last row and Right from the final app (Left in Hebrew) stay where they are.
+With `"library_button": true` the library also has a round button in the top bar.
+When `settings_key_panel` opens the quick settings panel, its Apps row opens the App library instead
+of Android's app management page. Android's app management is still available in TV Settings.
+Set `"show_library_pill": false` to hide the pill when the library is reachable through either header
+entry. Down from the last row and Right from the final app (Left in Hebrew) stay where they are.
 
 With `tile_menu` on, holding OK on a Home tile offers Remove from Home as well, next to Move and App info.
 The remote's Menu key opens that same menu on the focused tile. With `tile_menu` off,

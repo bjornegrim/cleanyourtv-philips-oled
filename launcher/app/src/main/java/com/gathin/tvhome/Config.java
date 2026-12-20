@@ -140,7 +140,7 @@ final class Config {
     final boolean settingsKeyClearTask;
     /** App library as a round button in the top bar (config.xml library_button); needs app_library. */
     final boolean libraryButton;
-    /** The App library pill after the last Home row; false hides it while libraryButton is on (show_library_pill). */
+    /** The App library pill after the last Home row; false hides it when the library is accessible from the header. */
     final boolean showLibraryPill;
     /** With icon_only_buttons, the Wi-Fi pill keeps the network name up to this width in dp (0: icon only). */
     final int wifiLabelWidth;

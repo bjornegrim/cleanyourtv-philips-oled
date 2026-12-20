@@ -104,8 +104,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private static final int LAUNCHER_SETTINGS_REQUEST = 42;
     /** Sent by QuickSettingsActivity: open Launcher settings from here so Home rebuilds when they close. */
     static final String ACTION_LAUNCHER_SETTINGS = "com.gathin.tvhome.action.LAUNCHER_SETTINGS";
-    /** Sent by the "library" action word of app_keys: open the App library over Home (needs app_library). */
+    /** Sent by the "library" action word or the quick settings panel: open the App library over Home. */
     static final String ACTION_APP_LIBRARY = "com.gathin.tvhome.action.APP_LIBRARY";
+    static final String EXTRA_LIBRARY_FROM_SETTINGS = "com.gathin.tvhome.extra.LIBRARY_FROM_SETTINGS";
     /** The system input switcher, forwarded here by InputsRequestActivity while handle_view_inputs is on. */
     static final String ACTION_VIEW_INPUTS = "com.android.tv.action.VIEW_INPUTS";
     /** Tiles per row and dock slots (res/values/config.xml, columns). Set in onCreate. */
@@ -1144,8 +1145,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (intent == null || !ACTION_APP_LIBRARY.equals(intent.getAction())) return false;
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!appLibraryEnabled) return true;
+        boolean fromSettings = intent.getBooleanExtra(EXTRA_LIBRARY_FROM_SETTINGS, false);
         getWindow().getDecorView().post(() -> {
-            if (!isFinishing() && !isDestroyed()) onLibraryRequested();
+            if (!isFinishing() && !isDestroyed()) {
+                onLibraryRequested();
+                libraryFromSettings = fromSettings;
+            }
         });
         return true;
     }
@@ -1396,8 +1401,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // One LEANBACK query for both the tiles and the card checks.
         final List<ResolveInfo> leanback = getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
-        cards = moduleCards ? CardFeature.run(() -> Cards.discover(this, hiddenApps,
-                () -> Cards.load(Cards.storeFile(this)), leanback), none) : none;
+        cards = moduleCards ? CardFeature.run(() -> {
+            Set<String> hiddenCards = new HashSet<>(hiddenApps);
+            hiddenCards.addAll(LibraryApps.loadRemoved(this));
+            return Cards.discover(this, hiddenCards, () -> Cards.load(Cards.storeFile(this)), leanback);
+        }, none) : none;
         adapter.reload(cards.isEmpty() ? none : CardFeature.run(() -> Cards.shown(cards), none), leanback);
         if (habitFocus && adapter.appCount() > 0) {
             // habit_focus: drop the counts of apps no longer on Home. Not on an empty list, which a failed query gives.
@@ -2426,10 +2434,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openPopup != null) openPopup.dismiss();
         libraryFocusPending = false;
         libraryFromTopBar = false;
+        libraryFromSettings = false;
         libraryFromVpnPill = false;
         appLibrary = new AppLibraryDialog(this, animations, reducedMotion, appLibrarySelection, libraryOkOpens, adapter::containsPackage, () -> reloadApps(false), () -> {
             appLibrary = null;
             openPopup = null;
+            if (libraryFromSettings) {
+                libraryFromSettings = false;
+                findViewById(R.id.btnSettings).requestFocus();
+                return;
+            }
             if (libraryFromTopBar) {
                 libraryFromTopBar = false;
                 btnLibraryTop.requestFocus();
@@ -2440,6 +2454,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // The VPN pill can hide while the library is open (its VPN dropped): then focus goes as from the grid.
             if (fromVpnPill && btnVpn.getVisibility() == View.VISIBLE) {
                 btnVpn.requestFocus();
+                return;
+            }
+            if (!adapter.isLibraryAt(adapter.appCount())) {
+                findViewById(R.id.btnSettings).requestFocus();
                 return;
             }
             libraryFocusPending = true;
@@ -3719,6 +3737,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private View btnLibraryTop;
     /** The open library came from that button: closing it returns there instead of scrolling to the grid's end. */
     private boolean libraryFromTopBar;
+    /** The library opened through quick settings; return focus to the gear on close. */
+    private boolean libraryFromSettings;
     /** The open library came from the VPN pill (vpn_pill, no VPN app): closing it returns there while the pill still shows. */
     private boolean libraryFromVpnPill;
 
@@ -4523,21 +4543,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pickUp(at);
             Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
         });
-        if (appLibraryEnabled) addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> {
+        // The adapter rereads the shortcut removals on every reload, including when the library is off.
+        int hideTitle = appLibraryEnabled ? R.string.library_remove_shortcut : R.string.tile_hide_from_home;
+        addSettingsMenuRow(rows, popup, hideTitle, () -> {
             if (LibraryApps.save(this, pkg, false)) reloadApps(false);
             else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
-        });
-        // Hide from home: adds pkg to user_hidden_apps in SharedPreferences; Config merges it at next load.
-        addSettingsMenuRow(rows, popup, R.string.tile_hide_from_home, () -> {
-            android.content.SharedPreferences prefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
-            String existing = prefs.getString("user_hidden_apps", "");
-            String updated = existing.isEmpty() ? pkg : existing + "|" + pkg;
-            prefs.edit().putString("user_hidden_apps", updated)
-                    .putLong(Config.SETTINGS_REVISION_KEY, prefs.getLong(Config.SETTINGS_REVISION_KEY, 0) + 1)
-                    .apply();
-            hiddenApps = new java.util.HashSet<>(hiddenApps);
-            ((java.util.HashSet<String>) hiddenApps).add(pkg);
-            reloadApps(false);
         });
         // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
         Intent info = SystemSettings.appInfo(this, pkg);

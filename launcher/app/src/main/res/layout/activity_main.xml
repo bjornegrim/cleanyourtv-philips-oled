@@ -39,36 +39,6 @@
         android:visibility="gone"
         android:importantForAccessibility="no" />
 
-    <!-- centered_home: the focused app's name and when Home last opened it, centred under the rows. -->
-    <LinearLayout
-        android:id="@+id/focusInfo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="431dp"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/focusName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:singleLine="true"
-            android:textColor="#FFE4E4E4"
-            android:textSize="16sp"
-            android:fontFamily="@string/font_light" />
-
-        <TextView
-            android:id="@+id/focusLastOpened"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:singleLine="true"
-            android:textColor="#9EFFFFFF"
-            android:textSize="13sp"
-            android:fontFamily="@string/font_light" />
-    </LinearLayout>
-
     <!-- Race-weekend panel (a theme's race_calendar, see RaceWeekend): in the free space under the clock,
          shown only from shortly before a weekend's first session until the race is over. Updated once a
          minute with the clock, never animated. -->
@@ -456,6 +426,39 @@
                 android:scrollbars="none"
                 android:descendantFocusability="afterDescendants" />
         </FrameLayout>
+
+        <!-- centered_home: the focused app's name and when Home last opened it, centred under the rows. -->
+        <LinearLayout
+            android:id="@+id/focusInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="52dp"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/focusName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:minLines="1"
+                android:textColor="#FFE4E4E4"
+                android:textSize="16sp"
+                android:fontFamily="@string/font_light" />
+
+            <TextView
+                android:id="@+id/focusLastOpened"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:singleLine="true"
+                android:minLines="1"
+                android:textColor="#9EFFFFFF"
+                android:textSize="13sp"
+                android:fontFamily="@string/font_light" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- The single floating glass highlight that springs between tiles. -->

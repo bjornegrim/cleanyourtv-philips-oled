@@ -13,7 +13,7 @@ A personal fork of [CleanYourTV](https://github.com/Gathin23/cleanyourtv), with 
 - The screensaver's sky follows the weather and the time of day: the aurora on a clear night, strongest in the middle of it, then snow, rain and fog or overcast as themselves, a warm horizon at dawn and dusk and a dark, cold sky by day. From 23:00 to 06:00 a night mode turns the clock, date and weather warm red and the sky dim.
 - OLED pixel shift: Home drifts a few pixels each time it comes back, against burn-in.
 - The Options key opens the tile menu.
-- A simpler Quick Settings panel: TV settings, Network, Apps, Launcher settings.
+- A simpler Quick Settings panel with TV settings, Network, App library and Launcher settings. Open the App library to add hidden apps back with OK. Hiding an app updates Home immediately, and the focused app’s name and last-opened time sit below the app grid.
 - A debloat and speed pass on the TV itself.
 
 | | |
